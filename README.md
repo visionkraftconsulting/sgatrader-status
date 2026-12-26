@@ -6,9 +6,9 @@ and off Cloudflare) so it stays reachable during a main-site / CDN / DNS outage.
 - Lists every SGA app with a site and the sgaSim books it feeds (`APPS` in `index.html`;
   add new apps there). Probed every 60 s by loading a small image or stylesheet from the
   app itself, so a Cloudflare error page counts as down.
-- Emergency access without Cloudflare: `structure.` and `auth.sgatrader-status.com` are A
+- Emergency access without Cloudflare: `structure.`, `crypto.` and `auth.sgatrader-status.com` are A
   records to the relay droplet sga-relay-nyc1 (104.248.55.173), which forwards over the DO
-  private network to nginx :8310 on sga-core (sgaStructure: on over the tailnet to its droplet).
+  private network to nginx :8310 on sga-core (sgaStructure and crypto: on over the tailnet to their droplets).
 - IPFS mirror: a node on the same relay (`ipfs.service`) pins this page and publishes it under the
   IPNS name in `index.html`. `status-mirror-sync.timer` picks up a change on main within 15 min.
   The Web3 name sgacrypto.x holds a fixed CID, so its record (Unstoppable Domains dashboard,
