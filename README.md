@@ -3,9 +3,12 @@
 Independent, static status page hosted on **GitHub Pages** (off our own droplets
 and off Cloudflare) so it stays reachable during a main-site / CDN / DNS outage.
 
-- Client-side probes the main + **direct-** (Cloudflare-bypass) hostnames every 30s.
-- Surfaces the break-glass URLs (`direct-crypto` / `direct-sgastretch`) and the
-  Telegram announcement channel.
+- Lists every SGA app with a site and the sgaSim books it feeds (`APPS` in `index.html`;
+  add new apps there). Probed every 60 s by loading a small image or stylesheet from the
+  app itself, so a Cloudflare error page counts as down.
+- Emergency access without Cloudflare: `stretch.` and `auth.sgatrader-status.com` are A
+  records to the relay droplet sga-relay-nyc1 (104.248.55.173), which forwards over the DO
+  private network to nginx :8310 on sga-core.
 - No build step — plain `index.html`. Edit + push to deploy.
 
 ## Custom domain
