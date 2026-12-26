@@ -53,6 +53,9 @@
     .note { color: #64748b; font-size: 13px; margin-top: 20px; }
     .stamp { color: #475569; font-size: 12px; margin-top: 6px; }
     a.inline { color: #38bdf8; }
+    .row a { color: #e2e8f0; text-decoration: none; }
+    .row a:hover { text-decoration: underline; }
+    .row .books { color: #94a3b8; font-size: 12px; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -71,17 +74,19 @@
       <span class="txt">Checking services…</span>
     </div>
 
+    <h2>Apps</h2>
     <div class="card" id="services"></div>
 
-    <h2>Break-glass access (use if the main site is down)</h2>
+    <h2>Emergency access (use if the main sites are down)</h2>
+    <div class="card" id="emergency"></div>
     <div class="bg">
-      <a href="https://direct-crypto.sgatrader.com/performance" rel="noopener">
-        direct-crypto.sgatrader.com
-        <small>Crypto dashboard — straight to the server, bypasses Cloudflare</small>
+      <a href="https://stretch.sgatrader-status.com" rel="noopener">
+        stretch.sgatrader-status.com
+        <small>sgaStretch, reached without Cloudflare. Sign in there with your SGA email and password.</small>
       </a>
-      <a href="https://direct-sgastretch.sgatrader.com" rel="noopener">
-        direct-sgastretch.sgatrader.com
-        <small>sgaStretch engine — direct server access, bypasses Cloudflare</small>
+      <a href="https://wa.me/13078888022" rel="noopener">
+        Message SGA on WhatsApp
+        <small>+1 307-888-8022. Messages only: this number does not take calls or texts.</small>
       </a>
       <a class="tg" id="tg" href="#" rel="noopener" style="display:none">
         📣 Announcements on Telegram
@@ -95,9 +100,9 @@
     </div>
 
     <p class="note">
-      The two <strong>direct-*</strong> links connect to our servers without going
-      through Cloudflare — bookmark them. If they also fail, watch the Telegram
-      channel for instructions.
+      The emergency address connects to our server without going through Cloudflare:
+      bookmark it. Google sign-in and passkeys only work on the main sites, so use your
+      email and password there. Books on sgaSim are simulated.
     </p>
     <p class="stamp" id="stamp"></p>
   </div>
@@ -112,14 +117,33 @@
     const IPFS_CID = "bafybeiall3l7n3hbxnsl5p4aajkoym5srnkyb2iwm5cruv3rwvp4btz3zq";
     const X_DOMAIN = "sgacrypto.x"; // Unstoppable Domains Web3 name
 
-    // Services to probe. We hit health/landing endpoints with no-cors so a
-    // cross-origin opaque response still tells us "reachable". A network error
-    // (DNS fail / connection refused / TLS fail) => down.
-    const SERVICES = [
-      { name: "Crypto site (Cloudflare)", url: "https://crypto.sgatrader.com/" },
-      { name: "Crypto — direct (break-glass)", url: "https://direct-crypto.sgatrader.com/" },
-      { name: "sgaStretch API (Cloudflare)", url: "https://sgastretch.sgatrader.com/api/health" },
-      { name: "sgaStretch — direct (break-glass)", url: "https://direct-sgastretch.sgatrader.com/api/health" },
+    // Every app with a site, with the sgaSim books it feeds (family names from sgaSim's
+    // registry, 2026-12-25). `probe` is a small file the app itself serves: an image or
+    // stylesheet only loads on a real 200, so a Cloudflare error page counts as down.
+    const APPS = [
+      { name: "SGA Trader", url: "https://sgatrader.com/", probe: "icon.svg" },
+      { name: "Sign-in (sgaAuth)", url: "https://auth.sgatrader.com/", probe: "favicon.svg" },
+      { name: "sgaSim", url: "https://sim.sgatrader.com/", probe: "favicon.ico",
+        books: "All simulated books. Also here: sgaTrader extension (sgaClimax, sgaMid, sgaMTF, sgaScalp), sgaRangeBreak, sgaVolMom, sgaCreditSpreads, sgaOptEdge, stock and commodity perps" },
+      { name: "sgaStructure", url: "https://structure.sgatrader.com/", probe: "favicon.svg",
+        books: "Sim books: futures and metals, step-retest, GER40, NSE Kenya, options" },
+      { name: "sgaStructure Crypto", url: "https://crypto.sgatrader.com/", probe: "apple-touch-icon.png",
+        books: "Sim books: sgaDip, step-retest" },
+      { name: "sgaStretch", url: "https://sgastretch.sgatrader.com/", probe: "icon.svg", books: "Sim books: sgaStretch" },
+      { name: "sgaSmartMoney", url: "https://trade.sgatrader.com/", probe: "icon.svg", books: "Sim books: ICT / SMC" },
+      { name: "sgaReversion", url: "https://quant.sgatrader.com/", probe: "icon.svg", books: "Sim books: sgaReversion" },
+      { name: "sgaOpenEdge", url: "https://pro.sgatrader.com/", probe: "icon.svg", books: "Sim books: sgaOpenEdge, AM-line futures" },
+      { name: "sgaSigmaEdge", url: "https://alerts.sgatrader.com/", probe: "favicon.ico", books: "Sim books: sgaSigmaEdge" },
+      { name: "sgaSMR", url: "https://sgasmr.sgatrader.com/", probe: "favicon.svg", books: "Sim books: sgaSMR" },
+      { name: "sgaLiveFeed", url: "https://livefeed.sgatrader.com/", probe: "styles.css", books: "Sim books: channel alerts" },
+      { name: "sgaOptions", url: "https://options.sgatrader.com/", probe: "favicon.ico" },
+      { name: "sgaRisk", url: "https://risk.sgatrader.com/", probe: "favicon.ico" },
+      { name: "sgaBacktest", url: "https://backtest.sgatrader.com/", probe: "icon.svg" },
+      { name: "SGA Academy", url: "https://academy.sgatrader.com/", probe: "icon" },
+    ];
+    const EMERGENCY = [
+      { name: "sgaStretch (emergency)", url: "https://stretch.sgatrader-status.com/", probe: "icon.svg" },
+      { name: "Sign-in (emergency)", url: "https://auth.sgatrader-status.com/", probe: "favicon.svg" },
     ];
 
     function pill(state) {
@@ -128,45 +152,49 @@
       return '<span class="pill checking"><span class="dot"></span>Checking…</span>';
     }
 
-    async function probe(url) {
-      // 8s timeout; no-cors so opaque success still counts as reachable.
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 8000);
-      try {
-        await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
-        clearTimeout(t);
-        return "up"; // reached the host (opaque OK or any HTTP response)
-      } catch (e) {
-        clearTimeout(t);
-        return "down"; // DNS/conn/TLS failure
-      }
+    function probe(svc) {
+      return new Promise((done) => {
+        const src = svc.url + svc.probe + "?status=" + Date.now(); // new address each time: no cached copy
+        const css = svc.probe.endsWith(".css");
+        const el = css ? document.createElement("link") : new Image();
+        const end = (state) => { clearTimeout(t); el.onload = el.onerror = null; if (css) el.remove(); done(state); };
+        const t = setTimeout(() => end("down"), 10000);
+        el.onload = () => end("up");
+        el.onerror = () => end("down");
+        if (css) { el.rel = "stylesheet"; el.media = "print"; el.href = src; document.head.append(el); }
+        else el.src = src;
+      });
     }
 
-    function render(states) {
-      const box = document.getElementById("services");
-      box.innerHTML = SERVICES.map((s, i) => `
+    function rows(id, list, states) {
+      document.getElementById(id).innerHTML = list.map((s, i) => `
         <div class="row">
-          <div><div class="name">${s.name}</div><div class="url">${s.url}</div></div>
+          <div><div class="name"><a href="${s.url}" rel="noopener">${s.name}</a></div>
+          <div class="url">${s.url.replace(/^https:\/\/|\/$/g, "")}</div>
+          ${s.books ? `<div class="books">${s.books}</div>` : ""}</div>
           ${pill(states[i])}
         </div>`).join("");
-
-      const up = states.filter((s) => s === "up").length;
-      const overall = document.getElementById("overall");
-      if (states.every((s) => s === "up")) {
-        overall.innerHTML = '<span class="dot" style="background:#34d399"></span><span class="txt" style="color:#34d399">All systems operational</span>';
-      } else if (up === 0) {
-        overall.innerHTML = '<span class="dot" style="background:#fb7185"></span><span class="txt" style="color:#fb7185">Major outage — use break-glass links below</span>';
-      } else {
-        overall.innerHTML = '<span class="dot" style="background:#fbbf24"></span><span class="txt" style="color:#fbbf24">Partial outage</span>';
-      }
-      document.getElementById("stamp").textContent =
-        "Last checked: " + new Date().toLocaleString();
     }
 
+    function render(apps, emergency) {
+      rows("services", APPS, apps);
+      rows("emergency", EMERGENCY, emergency);
+      const up = apps.filter((s) => s === "up").length;
+      const overall = document.getElementById("overall");
+      const [colour, text] = apps.includes("checking") ? ["#94a3b8", "Checking services…"]
+        : up === APPS.length ? ["#34d399", "All apps operational"]
+        : up === 0 ? ["#fb7185", "Major outage: use the emergency access below"]
+        : ["#fbbf24", `${APPS.length - up} of ${APPS.length} apps not reachable from here`];
+      overall.innerHTML = `<span class="dot" style="background:${colour}"></span><span class="txt" style="color:${colour}">${text}</span>`;
+      document.getElementById("stamp").textContent = "Last checked: " + new Date().toLocaleString();
+    }
+
+    let first = true;
     async function run() {
-      render(SERVICES.map(() => "checking"));
-      const states = await Promise.all(SERVICES.map((s) => probe(s.url)));
-      render(states);
+      if (first) render(APPS.map(() => "checking"), EMERGENCY.map(() => "checking"));
+      first = false;
+      const [a, e] = await Promise.all([Promise.all(APPS.map(probe)), Promise.all(EMERGENCY.map(probe))]);
+      render(a, e);
     }
 
     if (TELEGRAM_URL) {
@@ -182,7 +210,7 @@
       a.style.display = "block";
     }
     run();
-    setInterval(run, 30000);
+    setInterval(run, 60000);
   </script>
 </body>
 </html>
